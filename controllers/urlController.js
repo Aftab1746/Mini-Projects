@@ -42,4 +42,26 @@ const redirectToOriginalUrl = async (req, res) => {
     return res.status(500).json({ error: "Server error" });
   }
 };
-module.exports = { createShortUrl, redirectToOriginalUrl };
+
+// @desc    Get click stats for a short URL (does NOT increment clicks)
+// @route   GET /api/stats/:code
+const getUrlStats = async (req, res) => {
+  try {
+    const { code } = req.params;
+    const url = await UrlModel.findOne({ shortUrl: code });
+
+    if (!url) {
+      return res.status(404).json({ error: "Short URL not found" });
+    }
+
+    return res.status(200).json({
+      originalUrl: url.originalUrl,
+      shortUrl: `${process.env.BASE_URL}/${url.shortUrl}`,
+      clicks: url.clicks,
+    });
+  } catch (error) {
+    console.error("❌ Error fetching stats:", error);
+    return res.status(500).json({ error: "Server error" });
+  }
+};
+module.exports = { createShortUrl, redirectToOriginalUrl, getUrlStats };
